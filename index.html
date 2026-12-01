@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bowling</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #1a1208; --accent: #ff6a3d; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Bowling game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares.", "controls": [{"input": "Drag sideways", "action": "Position the ball"}, {"input": "Swipe up", "action": "Bowl, curve for spin"}, {"input": "← / → and Space", "action": "Position and bowl with the keyboard"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Aim for the pocket: just to one side of the front pin.", "A little spin is more effective than throwing very hard.", "Start the ball near one edge and hook it back towards the middle.", "For spares, aim straight at the pins that are still standing."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

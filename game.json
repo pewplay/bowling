@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Bowling",
+  "description": "Bowl ten frames on a polished wooden lane: swipe to throw, curve for spin, and chase strikes and spares. Free 3D-style bowling in your browser.",
+  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.",
+  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares.",
+  "controls": [
+    {
+      "input": "Drag sideways",
+      "action": "Position the ball"
+    },
+    {
+      "input": "Swipe up",
+      "action": "Bowl, curve for spin"
+    },
+    {
+      "input": "← / → and Space",
+      "action": "Position and bowl with the keyboard"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Aim for the pocket: just to one side of the front pin.",
+    "A little spin is more effective than throwing very hard.",
+    "Start the ball near one edge and hook it back towards the middle.",
+    "For spares, aim straight at the pins that are still standing."
+  ],
+  "faq": [
+    {
+      "question": "Is Bowling free to play?",
+      "answer": "Yes. Bowling is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "How does scoring work?",
+      "answer": "A strike scores 10 plus the next two balls, a spare scores 10 plus the next ball, and any other frame scores the pins knocked down. The best possible game is 300."
+    },
+    {
+      "question": "How do I add spin?",
+      "answer": "Curve your swipe: bend it to the left or right while moving upwards, and the ball will hook in that direction near the pins."
+    }
+  ],
+  "category": "Sports",
+  "tags": [
+    "bowling",
+    "ten pin",
+    "sports",
+    "strike",
+    "physics"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
