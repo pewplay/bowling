@@ -1,36 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Bowling</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #1a1208; --accent: #ff6a3d; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Bowling game area"></canvas>
+  <!-- Original PewPlay marks, drawn as SVG symbols and reused everywhere.
+       Player 1 is a round coral ball, player 2 a square teal badge:
+       shape and colour both differ. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-pin" viewBox="0 0 100 100">
+        <path d="M42 92 C34 74 36 58 44 46 C38 34 40 20 50 14 C60 20 62 34 56 46 C64 58 66 74 58 92 Z" fill="#f7f3ea"/>
+        <path d="M41 40 h18 M40 47 h20" stroke="#d0302a" stroke-width="5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-lane" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="14" fill="#241b4d"/>
+        <path d="M30 92 L44 34 h12 L70 92 Z" fill="#d8a565"/>
+        <path d="M38 92 L47 34 M50 92 V34 M62 92 L53 34" stroke="#b57f42" stroke-width="2.5"/>
+        <use href="#i-pin" x="38" y="2" width="24" height="32"/>
+        <circle cx="34" cy="78" r="11" fill="#ef5b3a"/>
+        <circle cx="30" cy="74" r="2.2" fill="#7a1e08"/><circle cx="37" cy="72" r="2.2" fill="#7a1e08"/><circle cx="34" cy="80" r="2.2" fill="#7a1e08"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <div id="hud" class="hidden" aria-live="polite">
+      <span id="hud-turn" class="chip turn"></span>
+      <span id="hud-score" class="chip"></span>
+      <span id="hud-frame" class="chip"></span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="stage" class="hidden" aria-label="Bowling lane">
+      <canvas id="game" aria-label="Bowling lane. Drag sideways to position the ball, swipe up to bowl."></canvas>
+      <p id="result" aria-live="polite"></p>
+      <p id="hint">Drag sideways to position · swipe up to bowl (curve it for spin)</p>
+    </section>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-lane"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Bowling</h1>
+            <p class="pp-start-lead">Ten frames, ten pins. Swipe to bowl, curve for spin, chase strikes and spares — a perfect game is 300.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M52 90 L72 26 h16 L108 90 Z" fill="#d8a565"/><use href="#i-pin" x="66" y="0" width="28" height="38"/><circle cx="58" cy="74" r="12" fill="#ef5b3a"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#161622"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">Frame by frame against the house bowler.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="1">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Hard</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M52 90 L72 26 h16 L108 90 Z" fill="#d8a565"/><use href="#i-pin" x="66" y="0" width="28" height="38"/><circle cx="52" cy="76" r="11" fill="#ef5b3a"/><rect x="96" y="65" width="22" height="22" rx="6" fill="#2ea8a0"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">Alternate frames on one device.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M52 90 L72 26 h16 L108 90 Z" fill="#d8a565"/><use href="#i-pin" x="66" y="0" width="28" height="38"/><circle cx="80" cy="72" r="12" fill="#ef5b3a"/><path d="M64 14a22 22 0 0 1 32 0M70 20a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-lane"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Bowling</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares.", "controls": [{"input": "Drag sideways", "action": "Position the ball"}, {"input": "Swipe up", "action": "Bowl, curve for spin"}, {"input": "← / → and Space", "action": "Position and bowl with the keyboard"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Aim for the pocket: just to one side of the front pin.", "A little spin is more effective than throwing very hard.", "Start the ball near one edge and hook it back towards the middle.", "For spares, aim straight at the pins that are still standing."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

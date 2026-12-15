@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Bowling",
-  "description": "Bowl ten frames on a polished wooden lane: swipe to throw, curve for spin, and chase strikes and spares. Free 3D-style bowling in your browser.",
-  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.",
-  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares.",
+  "description": "Bowl ten frames on a polished wooden lane: swipe to throw, curve for spin, chase strikes and spares vs computer, a friend, or online.",
+  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each, and players alternate frames. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.\n\nPlay frame by frame against the computer at three levels, share one device with a friend, or play online with a code or a quick match.",
+  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares. Players alternate frames.",
   "controls": [
     {
       "input": "Drag sideways",
@@ -40,6 +40,10 @@
     {
       "question": "How do I add spin?",
       "answer": "Curve your swipe: bend it to the left or right while moving upwards, and the ball will hook in that direction near the pins."
+    },
+    {
+      "question": "Can I play Bowling with a friend?",
+      "answer": "Yes. Two players can alternate frames on one device, or play online with a six-character code or a quick match. You can also play against the computer at three levels."
     }
   ],
   "category": "Sports",
@@ -48,16 +52,17 @@
     "ten pin",
     "sports",
     "strike",
-    "physics"
+    "physics",
+    "multiplayer"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
