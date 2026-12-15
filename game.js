@@ -669,8 +669,53 @@
     broadcastThrow(params);
     startThrow(params);
   }
-  function applySnapshot(snap) {
-    if (!snap || snap.seq <= appliedSeq) return;
+  /* Firebase RTDB deletes null/empty arrays and stores arrays as
+     numeric-keyed objects: frames starts as 2x10 empty arrays, so in
+     relay it vanishes entirely (later it arrives sparse). Normalize
+     every snapshot on receipt, indices preserved. */
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      var out = [];
+      Object.keys(v).forEach(function (k) { if (/^\d+$/.test(k)) out[+k] = v[k]; });
+      return out;
+    }
+    return [];
+  }
+  function asFrames(v) {
+    var players = asArray(v);
+    return [0, 1].map(function (p) {
+      var frames = asArray(players[p]);
+      var out = [];
+      for (var f = 0; f < 10; f++) {
+        out.push(asArray(frames[f]).slice(0, 3).map(function (n) {
+          return clamp(Math.round(+n) || 0, 0, 10);
+        }));
+      }
+      return out;
+    });
+  }
+  function normalizeSnapshot(snap) {
+    var standing = asArray(snap.standing).map(function (n) { return Math.round(+n); })
+      .filter(function (n, i, a) { return n >= 0 && n <= 9 && a.indexOf(n) === i; });
+    return {
+      seq: +snap.seq || 0,
+      frames: asFrames(snap.frames),
+      first: snap.first === 1 ? 1 : 0,
+      cur: snap.cur === 1 ? 1 : 0,
+      frame: clamp(Math.round(+snap.frame) || 0, 0, 10),
+      roll: clamp(Math.round(+snap.roll) || 0, 0, 2),
+      standing: standing,
+      over: !!snap.over,
+      winner: snap.winner === 0 || snap.winner === 1 ? snap.winner : -1,
+      lastDown: snap.lastDown === undefined || snap.lastDown === null
+        ? -1 : clamp(Math.round(+snap.lastDown) || 0, 0, 10)
+    };
+  }
+  function applySnapshot(rawSnap) {
+    if (!rawSnap || typeof rawSnap !== 'object') return;
+    var snap = normalizeSnapshot(rawSnap);
+    if (snap.seq <= appliedSeq) return;
     if (room && room.isHost) { appliedSeq = snap.seq; return; }  // host is authoritative
     if (S.phase === 'roll') { pendingSnap = snap; return; }      // let the ball finish
     appliedSeq = snap.seq;
@@ -681,9 +726,9 @@
     S.phase = S.over ? 'done' : 'aim';
     ball = null; camZ = 0; aimX = 0;
     newRack(S.standing);
+    if (!S.over && panelOpen && againMe) hidePanel();   // rematch started
     updateUI();
     if (S.over && !wasOver) after(1.1, matchOver);
-    if (!S.over && panelOpen && againMe) hidePanel();   // rematch started
     if (!S.over) { againMe = false; againPeer = false; }
   }
   function requestRematch() {
