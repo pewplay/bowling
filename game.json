@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Bowling",
   "description": "Bowl ten frames on a polished wooden lane: swipe to throw, curve for spin, chase strikes and spares vs computer, a friend, or online.",
-  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each, and players alternate frames. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.\n\nPlay frame by frame against the computer at three levels, share one device with a friend, or play online with a code or a quick match.",
-  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares. Players alternate frames.",
+  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each, and players alternate frames. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.\n\nPlay frame by frame against the computer at three levels, share one device with a friend, or play online with a code or a quick match. The scoreboard and full scoresheet sit at the top centre, the mode at the top left, and online a small ping readout sits at the bottom left. The red button at the top right toggles fullscreen from inside the game, menu included.",
+  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares. Players alternate frames. The big scoreboard at the top shows both totals, the frame and ball, with the full scoresheet underneath. The red button top-right is fullscreen; online, a small ping readout sits bottom-left.",
   "controls": [
     {
       "input": "Drag sideways",
@@ -18,8 +18,12 @@
       "action": "Position and bowl with the keyboard"
     },
     {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     }
   ],
   "tips": [
