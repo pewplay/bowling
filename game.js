@@ -6,7 +6,11 @@
    Bowling is turn-based (players alternate frames), so there is no
    pewplay-net.js / latency rule 4a: each throw is sent as parameters
    plus a seed and simulated identically on both screens with a fixed
-   physics step; the host then broadcasts the authoritative score. */
+   physics step; the host then broadcasts the authoritative score.
+   Zero-bar HUD (Tank Duel standard, adapted): mode panel top-left, big
+   scoreboard + scoresheet panel top-centre, red fullscreen + pause/sound
+   top-right (also in the menu), mini ping bottom-left online only.
+   Panels barely rounded, never pills; drag/swipe only, no touch buttons. */
 (function () {
   'use strict';
 
@@ -77,7 +81,16 @@
   /* ---------- DOM ---------- */
   var startEl = document.getElementById('start');
   var stageEl = document.getElementById('stage');
-  var hudEl = document.getElementById('hud');
+  var hudModeEl = document.getElementById('hud-mode');
+  var hudModeName = document.getElementById('hud-mode-name');
+  var hudModeSub = document.getElementById('hud-mode-sub');
+  var scoreboardEl = document.getElementById('scoreboard');
+  var sheetEl = document.getElementById('sheet');
+  var pingEl = document.getElementById('ping');
+  var pingMs = document.getElementById('ping-ms');
+  var btnPause = document.getElementById('btn-pause');
+  var btnFs = document.getElementById('btn-fullscreen');
+  var pingRtt = null;
   var overlayEl = document.getElementById('overlay');
   var resultEl = document.getElementById('result');
   var hintEl = document.getElementById('hint');
@@ -322,7 +335,7 @@
   }
 
   /* ---------- drawing (lane kept from the original, helpers inlined) ---------- */
-  var geo = { W: 0, H: 0, sheetH: 92, horizon: 0, cx: 0, near: 0, laneHalfNear: 0 };
+  var geo = { W: 0, H: 0, horizon: 0, cx: 0, near: 0, laneHalfNear: 0 };
   function shade(hex, amt) {
     var n = parseInt(hex.slice(1), 16);
     var r = clamp(((n >> 16) & 255) + amt * 255, 0, 255) | 0;
@@ -342,11 +355,15 @@
   }
   function layout() {
     var W = canvas.clientWidth, H = canvas.clientHeight;
-    var sheetH = clamp(H * 0.17, 74, 104);
-    document.documentElement.style.setProperty('--sheet-h', sheetH + 'px');
+    // the lane starts below the scoreboard panel: measured, never overlapped
+    var panelBottom = scoreboardEl.classList.contains('hidden')
+      ? 90 : scoreboardEl.getBoundingClientRect().bottom;
+    var horizon = panelBottom + Math.max(14, H * 0.035);
+    var near = H - 26;
     geo = {
-      W: W, H: H, sheetH: sheetH, horizon: sheetH + H * 0.07,
-      cx: W / 2, near: H - 26, laneHalfNear: Math.min(W * 0.42, H * 0.34)
+      W: W, H: H, horizon: horizon,
+      cx: W / 2, near: near,
+      laneHalfNear: Math.min(W * 0.42, (near - horizon) * 0.58)
     };
   }
   function proj(x, z) {
@@ -362,19 +379,74 @@
   function drawLane(c) {
     var W = geo.W, H = geo.H;
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var wallKey = W + 'x' + H + (light ? 'L' : 'D');
+    var wallKey = W + 'x' + H + 'x' + Math.round(geo.horizon) + (light ? 'L' : 'D');
     if (drawLane.wallKey !== wallKey) {
       drawLane.wallKey = wallKey;
       var wc = document.createElement('canvas'); wc.width = W; wc.height = H;
       var wctx = wc.getContext('2d');
-      var g = wctx.createLinearGradient(0, 0, 0, geo.horizon + 40);
-      g.addColorStop(0, light ? '#3a2a63' : '#120c22');
-      g.addColorStop(1, light ? '#5a4390' : '#2a1640');
-      wctx.fillStyle = g; wctx.fillRect(0, 0, W, H);
-      for (var k = 0; k < 7; k++) glow(wctx, W * (k + 0.5) / 7, geo.horizon - 6, 60, ['#ff3fa8', '#39d7ff', '#ffd23f'][k % 3], 0.25);
-      var fg = wctx.createLinearGradient(0, geo.horizon, 0, H);
-      fg.addColorStop(0, '#1c120a'); fg.addColorStop(1, '#3a2614');
-      wctx.fillStyle = fg; wctx.fillRect(0, geo.horizon, W, H - geo.horizon);
+      // retro alley wall: teal band over burgundy panels, cream trim
+      var hz = geo.horizon;
+      wctx.fillStyle = light ? '#177e7a' : '#0f4f4c';
+      wctx.fillRect(0, 0, W, hz * 0.42);
+      wctx.fillStyle = light ? '#f3ddba' : '#c9a86a';
+      wctx.fillRect(0, hz * 0.42, W, 5);
+      var g = wctx.createLinearGradient(0, hz * 0.42, 0, hz + 40);
+      g.addColorStop(0, light ? '#8a3547' : '#4a1a24');
+      g.addColorStop(1, light ? '#6e2434' : '#38121b');
+      wctx.fillStyle = g; wctx.fillRect(0, hz * 0.42 + 5, W, hz - hz * 0.42 + 40);
+      // wall panels + round alley signs either side of the lane
+      var pw = Math.max(90, W / 9);
+      wctx.strokeStyle = light ? 'rgba(243,221,186,.35)' : 'rgba(243,221,186,.18)';
+      wctx.lineWidth = 2;
+      for (var px = pw; px < W; px += pw) {
+        wctx.beginPath(); wctx.moveTo(px, hz * 0.42 + 14); wctx.lineTo(px, hz + 30); wctx.stroke();
+      }
+      [0.09, 0.91].forEach(function (fx) {
+        var sx = W * fx, sy = hz * 0.62, sr = Math.min(34, hz * 0.16);
+        if (sr < 10) return;
+        wctx.fillStyle = light ? '#f7ead2' : '#e8d5ae';
+        wctx.beginPath(); wctx.arc(sx, sy, sr, 0, 7); wctx.fill();
+        wctx.strokeStyle = '#c22f2f'; wctx.lineWidth = 3;
+        wctx.beginPath(); wctx.arc(sx, sy, sr - 3, 0, 7); wctx.stroke();
+        // pin silhouette in the middle of the sign
+        wctx.fillStyle = '#fff8ec';
+        wctx.beginPath();
+        wctx.moveTo(sx - sr * 0.16, sy + sr * 0.52);
+        wctx.bezierCurveTo(sx - sr * 0.34, sy + sr * 0.1, sx - sr * 0.2, sy - sr * 0.05, sx - sr * 0.1, sy - sr * 0.3);
+        wctx.bezierCurveTo(sx - sr * 0.16, sy - sr * 0.52, sx - sr * 0.08, sy - sr * 0.62, sx, sy - sr * 0.62);
+        wctx.bezierCurveTo(sx + sr * 0.08, sy - sr * 0.62, sx + sr * 0.16, sy - sr * 0.52, sx + sr * 0.1, sy - sr * 0.3);
+        wctx.bezierCurveTo(sx + sr * 0.2, sy - sr * 0.05, sx + sr * 0.34, sy + sr * 0.1, sx + sr * 0.16, sy + sr * 0.52);
+        wctx.closePath(); wctx.fill();
+        wctx.fillStyle = '#c22f2f';
+        wctx.fillRect(sx - sr * 0.13, sy - sr * 0.34, sr * 0.26, sr * 0.09);
+        wctx.fillRect(sx - sr * 0.12, sy - sr * 0.22, sr * 0.24, sr * 0.08);
+      });
+      // hanging cone lamps with warm pools of light
+      var lamps = Math.max(3, Math.round(W / 260));
+      for (var k = 0; k < lamps; k++) {
+        var lx = W * (k + 0.5) / lamps, ly = Math.max(26, hz * 0.2);
+        glow(wctx, lx, ly + 16, 74, '#ffd98a', 0.32);
+        wctx.strokeStyle = 'rgba(30,18,10,.65)'; wctx.lineWidth = 2.5;
+        wctx.beginPath(); wctx.moveTo(lx, 0); wctx.lineTo(lx, ly - 12); wctx.stroke();
+        wctx.fillStyle = light ? '#5f1f2c' : '#2c1410';
+        wctx.beginPath();
+        wctx.moveTo(lx - 20, ly + 10); wctx.lineTo(lx + 20, ly + 10);
+        wctx.lineTo(lx + 8, ly - 12); wctx.lineTo(lx - 8, ly - 12);
+        wctx.closePath(); wctx.fill();
+        wctx.fillStyle = '#ffe9b0';
+        wctx.beginPath(); wctx.ellipse(lx, ly + 11, 17, 4.5, 0, 0, 7); wctx.fill();
+      }
+      // approach carpet either side of the lanes
+      var fg = wctx.createLinearGradient(0, hz, 0, H);
+      fg.addColorStop(0, light ? '#54402c' : '#2c1a12');
+      fg.addColorStop(1, light ? '#3d2c1d' : '#1d110a');
+      wctx.fillStyle = fg; wctx.fillRect(0, hz, W, H - hz);
+      wctx.fillStyle = 'rgba(243,221,186,.16)';
+      for (var dy = hz + 26; dy < H; dy += 44) {
+        for (var dx = 22; dx < W; dx += 52) {
+          wctx.beginPath(); wctx.arc(dx + ((dy / 44 | 0) % 2) * 26, dy, 3, 0, 7); wctx.fill();
+        }
+      }
       drawLane.wall = wc;
     }
     c.drawImage(drawLane.wall, 0, 0, W, H);
@@ -412,8 +484,16 @@
     c.beginPath(); c.moveTo(fa.x, fa.y); c.lineTo(fb.x, fb.y); c.stroke();
     var e0 = proj(-LANE_W / 2 - GUTTER, LANE_L + 0.4), e1 = proj(LANE_W / 2 + GUTTER, LANE_L + 0.4);
     var top = proj(0, LANE_L + 4).y;
-    c.fillStyle = '#0c0812';
-    c.fillRect(e0.x, top - 60 * e0.k, e1.x - e0.x, e0.y - top + 60 * e0.k);
+    // pin-deck masking unit: deep teal with a cream arch and gold stripe
+    c.fillStyle = '#123c3a';
+    c.fillRect(e0.x, top - 64 * e0.k, e1.x - e0.x, e0.y - top + 64 * e0.k);
+    c.fillStyle = '#e9a13b';
+    c.fillRect(e0.x, top - 64 * e0.k, e1.x - e0.x, Math.max(2, 7 * e0.k));
+    c.strokeStyle = 'rgba(243,221,186,.75)';
+    c.lineWidth = Math.max(1.5, 4 * e0.k);
+    c.beginPath();
+    c.ellipse((e0.x + e1.x) / 2, e0.y, (e1.x - e0.x) * 0.42, (e0.y - top + 46 * e0.k), 0, Math.PI, 2 * Math.PI);
+    c.stroke();
   }
   function drawPin(c, p) {
     var q = proj(p.x, p.z), s = q.k * geo.laneHalfNear * 0.42;
@@ -486,37 +566,43 @@
     });
     return out;
   }
-  function drawSheet(c) {
-    var W = geo.W, sheetH = geo.sheetH;
-    c.fillStyle = 'rgba(10,6,20,.88)'; c.fillRect(0, 0, W, sheetH);
-    var nameW = clamp(W * 0.14, 52, 96);
-    var cw = Math.min((W - nameW - 16) / 10.5, 76);
-    var x0 = nameW + 8;
-    var rowH = (sheetH - 8) / 2;
-    var n = names(), mk = marks();
+  // scoresheet in the DOM panel: built once, cells updated by updateUI
+  var sheetRows = [];
+  (function buildSheet() {
     for (var p = 0; p < 2; p++) {
-      var y = 4 + p * rowH, sc = scoresOf(p);
-      c.fillStyle = p === 0 ? '#ef5b3a' : '#2ea8a0';
-      c.font = '800 ' + clamp(rowH * 0.34, 10, 14) + 'px system-ui, sans-serif';
-      c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillText(mk[p] + ' ' + n[p], 8, y + rowH / 2, nameW - 6);
+      var row = document.createElement('div');
+      row.className = 'sh-row';
+      var name = document.createElement('div');
+      name.className = 'sh-name';
+      name.innerHTML = '<span class="dot ' + (p === 0 ? 'round' : 'square') + '"></span><span></span>';
+      row.appendChild(name);
+      var cells = [];
       for (var f = 0; f < 10; f++) {
-        var w = f === 9 ? cw * 1.5 : cw, x = x0 + f * cw;
-        var active = p === S.cur && f === S.frame && !S.over;
-        c.fillStyle = active ? 'rgba(255,210,63,.28)' : 'rgba(255,255,255,.06)';
-        c.fillRect(x + 1, y + 1, w - 2, rowH - 2);
-        var marksArr = markText(S.frames[p][f], f);
-        c.textAlign = 'center';
-        marksArr.forEach(function (m, i) {
-          c.fillStyle = m === 'X' ? '#ffd23f' : m === '/' ? '#7cf0a4' : '#fff';
-          c.font = '850 ' + clamp(rowH * 0.32, 9, 13) + 'px system-ui, sans-serif';
-          c.fillText(m, x + w - (marksArr.length - i) * Math.min(15, w / 3.2) + 5, y + rowH * 0.3);
-        });
-        if (sc[f] !== undefined) {
-          c.fillStyle = '#fff';
-          c.font = '900 ' + clamp(rowH * 0.36, 10, 15) + 'px system-ui, sans-serif';
-          c.fillText(String(sc[f]), x + w / 2, y + rowH * 0.74);
-        }
+        var cell = document.createElement('div');
+        cell.className = 'sh-cell' + (f === 9 ? ' tenth' : '');
+        cell.innerHTML = '<span class="sh-marks"></span><span class="sh-total"></span>';
+        row.appendChild(cell);
+        cells.push(cell);
+      }
+      sheetEl.appendChild(row);
+      sheetRows.push({ row: row, name: name.lastChild, cells: cells });
+    }
+  })();
+  function updateSheet() {
+    var n = names();
+    for (var p = 0; p < 2; p++) {
+      var sc = scoresOf(p), sr = sheetRows[p];
+      sr.name.textContent = n[p];
+      sr.row.classList.toggle('turn', p === S.cur && !S.over);
+      for (var f = 0; f < 10; f++) {
+        var cell = sr.cells[f];
+        cell.classList.toggle('active', p === S.cur && f === S.frame && !S.over);
+        var marksHtml = markText(S.frames[p][f], f).map(function (m) {
+          return m === 'X' ? '<span class="x">X</span>' : m === '/' ? '<span class="sp">/</span>' : m;
+        }).join('');
+        if (cell.firstChild.innerHTML !== marksHtml) cell.firstChild.innerHTML = marksHtml;
+        var tot = sc[f] !== undefined ? String(sc[f]) : '';
+        if (cell.lastChild.textContent !== tot) cell.lastChild.textContent = tot;
       }
     }
   }
@@ -545,7 +631,6 @@
       swipe.pts.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
       ctx.stroke(); ctx.setLineDash([]);
     }
-    drawSheet(ctx);
     if (msgT > 0) {
       var k = reduced ? 1 : 1 + Math.max(0, msgT - 1.3) * 2;
       ctx.fillStyle = msgCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -564,9 +649,20 @@
   window.addEventListener('resize', resize);
 
   /* ---------- UI ---------- */
+  var LEVEL_NAMES = ['Easy', 'Normal', 'Hard'];
   function updateUI() {
     if (!S) return;
     var n = names(), mk = marks();
+    hudModeName.textContent = mode === 'cpu' ? 'vs Computer' : mode === 'duo' ? '2 Players' : 'Online';
+    hudModeSub.textContent = mode === 'cpu'
+      ? LEVEL_NAMES[level] + ' · ten frames'
+      : mode === 'duo' ? 'Alternate frames' : 'Ten frames';
+    document.getElementById('sb-name-0').textContent = n[0];
+    document.getElementById('sb-name-1').textContent = n[1];
+    document.getElementById('sb-score-0').textContent = totalOf(0);
+    document.getElementById('sb-score-1').textContent = totalOf(1);
+    updateSheet();
+    syncPing();
     hudTurn.textContent = S.over ? 'Game over'
       : mk[S.cur] + ' ' + n[S.cur] + (S.phase === 'aim' && (myTurn() || mode === 'duo') ? ' to bowl' : ' bowling…');
     hudScore.textContent = mk[0] + ' ' + n[0] + ' ' + totalOf(0) + ' · ' + mk[1] + ' ' + n[1] + ' ' + totalOf(1);
@@ -575,6 +671,30 @@
       : mode === 'cpu' && S.cur === 1 ? 'CPU is bowling…'
       : mode === 'online' && S.cur !== mySlot ? 'Waiting for your rival…'
       : 'Drag sideways to position · swipe up to bowl (curve it for spin)';
+  }
+  function syncPing() {
+    var show = playing && mode === 'online' && pingRtt !== null && pingRtt !== undefined;
+    pingEl.classList.toggle('hidden', !show);
+    if (show) {
+      var ms = Math.round(pingRtt);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 100 ? '' : ms <= 200 ? 'warn' : 'bad';
+    }
+  }
+  function pollPing() {
+    if (!room || !room.netStats) { pingRtt = null; syncPing(); return; }
+    var r = room;
+    r.netStats().then(function (st) {
+      if (room !== r) return;
+      pingRtt = st && st.rtt !== null && st.rtt !== undefined ? st.rtt : null;
+      syncPing();
+    }).catch(function () { pingRtt = null; syncPing(); });
+  }
+  function setHudVisible(v) {
+    hudModeEl.classList.toggle('hidden', !v);
+    scoreboardEl.classList.toggle('hidden', !v);
+    btnPause.classList.toggle('hidden', !v);
+    if (!v) pingEl.classList.add('hidden');
   }
   function updateRecord() {
     var best = parseInt(store('best') || '0', 10) || 0;
@@ -754,7 +874,8 @@
     stateSeq = 0; appliedSeq = 0; pendingSnap = null; waitingShown = false;
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); setHudVisible(true);
+    pingRtt = null;
     hidePanel(); resize();
     resetMatch(0);                      // host bowls first in the first game
     resultEl.textContent = r.isHost ? 'You bowl first. Good luck!' : 'Your rival bowls first.';
@@ -812,7 +933,8 @@
     leaveOnline();
     mode = m; playing = true; paused = false; counted = false; timers = [];
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); setHudVisible(true);
+    pingRtt = null;
     hidePanel(); resize();
     resetMatch(0);
     resultEl.textContent = m === 'cpu' ? 'You bowl first. Good luck!' : 'Player 1 bowls first.';
@@ -822,7 +944,8 @@
     leaveOnline();
     playing = false; paused = false; timers = [];
     hidePanel();
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    stageEl.classList.add('hidden'); setHudVisible(false);
+    pingRtt = null;
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -878,6 +1001,7 @@
   canvas.addEventListener('pointercancel', function () { swipe = null; });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
       if (panelOpen && paused) { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
@@ -918,7 +1042,32 @@
     if (!window.PewPlayLobby) return;
     window.PewPlayLobby.open({ game: GAME_ID, max: 2, title: 'Play online', gameTitle: 'Bowling', onReady: startOnline, onCancel: openMenu });
   });
-  document.getElementById('btn-pause').addEventListener('click', function (e) { e.currentTarget.blur(); pauseGame(); });
+  btnPause.addEventListener('click', function (e) { e.currentTarget.blur(); pauseGame(); });
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+  [btnPause, btnFs].forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  });
   var soundBtn = document.getElementById('btn-sound');
   function syncSound() { soundBtn.setAttribute('aria-pressed', String(!muted)); soundBtn.setAttribute('aria-label', muted ? 'Sound off' : 'Sound on'); }
   soundBtn.addEventListener('click', function (e) { e.currentTarget.blur(); muted = !muted; store('muted', muted ? '1' : '0'); syncSound(); if (!muted) sClick(); });
@@ -952,7 +1101,7 @@
     }
     if (mode === 'online' && room && playing) {
       beatTimer -= dt;
-      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
+      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} pollPing(); }
       var silent = (now - lastPeerSeen) / 1000;
       if (silent > 30 && S && !S.over) { leftAlone('Your rival lost the connection or closed the game.'); lastPeerSeen = now; }
       else if (silent > 9 && !panelOpen && S && !S.over && !waitingShown) {
