@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Bowling",
-  "description": "Bowl ten frames on a polished wooden lane: swipe to throw, curve for spin, chase strikes and spares vs computer, a friend, or online.",
-  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each, and players alternate frames. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.\n\nPlay frame by frame against the computer at three levels, share one device with a friend, or play online with a code or a quick match. The scoreboard and full scoresheet sit at the top centre, the mode at the top left, and online a small ping readout sits at the bottom left. The red button at the top right toggles fullscreen from inside the game, menu included.",
-  "howToPlay": "Drag left or right to position the ball, then swipe upwards to bowl. A faster swipe throws faster; a curved swipe adds spin so the ball hooks. Knock down as many pins as possible: ten frames, two balls each, with bonus points for strikes and spares. Players alternate frames. The big scoreboard at the top shows both totals, the frame and ball, with the full scoresheet underneath. The red button top-right is fullscreen; online, a small ping readout sits bottom-left.",
+  "seoTitle": "Bowling: Free 2 Player Ten Pin Game Online",
+  "description": "Bowling is a free online ten-pin game: swipe to throw, curve the ball for spin and chase strikes against the computer or a friend over ten frames.",
+  "about": "Bowling brings a full ten-pin game to your screen, from the glossy wooden lane to the clatter of falling pins. The view sits just behind the foul line and follows the ball all the way down to the pins, so you can watch every hook and every hit.\n\nTo bowl, first drag the ball sideways to choose where it starts. Then swipe upwards: the faster the swipe, the faster the ball, and the direction of your swipe sets its angle. Bend your swipe into a curve and the ball spins, hooking gently left or right in the last metres of the lane, which is the secret to hitting the pocket between the head pin and its neighbour.\n\nA game has ten frames with two balls each, and players alternate frames. Knock all ten pins down with the first ball for a strike, or with both balls for a spare, and the next balls count twice. The tenth frame gives bonus balls, and a perfect game scores 300.\n\nPlay frame by frame against the computer at three levels, share one device with a friend, or play online with a code or a quick match. The scoreboard and full scoresheet sit at the top centre, and the mode at the top left.",
+  "howToPlay": "In Bowling, the goal is to knock down more pins than your opponent over ten frames. Drag the ball left or right to choose its starting spot, then swipe upwards to throw. A faster swipe makes a faster ball, its direction sets the angle, and a curved swipe adds spin so the ball hooks. Players alternate frames, with two balls in each.\n\nKnocking all ten pins down with the first ball is a strike, and clearing them with both balls is a spare; both earn bonus points from the next throws. The tenth frame gives bonus balls, and a perfect game scores 300. The higher total wins. Play the computer at three levels, a friend on the same device, or someone online with a code or quick match.",
   "controls": [
     {
       "input": "Drag sideways",
@@ -33,6 +34,14 @@
     "For spares, aim straight at the pins that are still standing."
   ],
   "faq": [
+    {
+      "question": "How do you play Bowling in your browser?",
+      "answer": "Drag sideways to position the ball, then swipe up to roll it. Swipe faster for more speed and curve the motion for spin. Each game lasts ten frames with two balls per frame."
+    },
+    {
+      "question": "What is the difference between a strike and a spare?",
+      "answer": "A strike knocks down all ten pins with the first ball and adds the next two balls to its score. A spare needs both balls and adds only the next one."
+    },
     {
       "question": "Is Bowling free to play?",
       "answer": "Yes. Bowling is free and runs in your browser, with no download or account."
